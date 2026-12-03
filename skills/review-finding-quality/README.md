@@ -2,7 +2,7 @@
 
 > Draft, rewrite, or audit supplied code review findings in a Finding Quality Report.
 
-This skill is aimed at draft review comments and findings lists that need to be actionable and closable in a single round before they are posted.
+This skill uses caller-supplied draft review comments, findings, and optional code context to make findings actionable before posting.
 
 It helps an assistant:
 

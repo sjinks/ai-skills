@@ -1,6 +1,6 @@
 # Extraction Helper Operational Reference
 
-Read this when running `scripts/extract.py` beyond the basic preflight/list/extract commands in `SKILL.md`: capabilities, output files, metadata fields, archive limits, URL sources, and regression tests.
+Read this for URL sources or when using `scripts/extract.py` beyond the basic commands in `SKILL.md`.
 
 ## Capabilities
 
@@ -58,6 +58,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 <this-skill-directory>/scripts/test_extract.py
 
 ## URL Sources
 
-For URL sources, use approved fetch tools only. Preserve the URL, retrieval date, title or heading when available, and access limitations as provenance. Do not execute downloaded content, scripts, or examples. If network access, authentication, or conversion support is unavailable, stop and report the limitation instead of inventing source content.
+For a URL the caller identifies as a source, use an approved fetch tool that can stop before a cross-origin redirect. If the tool cannot enforce that limit, ask the caller to supply the content. Preserve the URL, retrieval date, title or heading when available, and access limitations as provenance. If network access, authentication, or conversion support is unavailable, stop and report the limitation.
 
-When a URL points at a mutable branch or latest version, prefer a stable permalink, versioned URL, release tag, commit hash, DOI, or archived URL when available. Record the stable source identity instead of the transient local download path.
+When a URL points at a mutable branch or latest version, record a stable identifier if supplied or visible in the fetched source. Use that identifier for provenance without opening another URL.

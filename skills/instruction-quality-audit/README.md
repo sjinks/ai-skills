@@ -8,6 +8,8 @@ decision rules, missing failure behavior, harmful cognitive burden or
 duplication, output-contract defects, and explicitly requested custom
 diagnostics.
 
+Audits use supplied material and references within the selected scope. External or out-of-scope references require separate caller authorization or supplied contents.
+
 It does not provide holistic readiness ratings or model-by-model
 certification; use `agent-skill-audit` for that.
 

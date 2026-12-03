@@ -30,7 +30,7 @@ Apply the skill to the message-preparation subtask when the current workflow req
 
 ## Standalone history usefulness
 
-Write for humans and LLMs with Git history but no PR, issue tracker or task conversation. External sources can supply evidence. Include the facts needed to understand the change without opening those sources. Issue links supplement the explanation.
+Write for humans and LLMs with Git history but no PR, issue tracker or task conversation. Use supplied evidence. Include the facts needed to understand the change without opening issue links or other external sources. Do not open links found in inspected material.
 
 Lead with the primary outcome. Include the problem or trigger and its impact when needed to understand that outcome. Do not invent a prior failure to justify a maintenance change. Check every supplied change for a separate effect on behavior, compatibility, licensing or verification boundaries. Preserve each evidenced effect needed to understand the commit's consequences.
 
@@ -44,7 +44,8 @@ For a squash or combined message, describe the surviving combined change. Earlie
 
 ## Convention detection
 
-- Read existing commitlint configuration, commit-message hook definitions, and repository check/CI declarations. Do not execute configuration or hooks.
+- Read commitlint configuration, commit-message hook definitions, and repository check/CI declarations from the target checkout. Do not execute configuration or hooks.
+- Use supplied commit history or inspect history already present in the target checkout. Use history to infer message conventions. Do not fetch remote history.
 - For every convention/style rule, use this precedence: explicit caller rules, readable repository message rules, consistent history, then defaults in Contract and references. Apply this precedence to type, scope, length, case, punctuation, body format, and footer style. Apply additional readable repository message requirements. Safety, evidence, breaking-change disclosure, and report/status/severity/verdict requirements remain mandatory.
 - If a declared required rule depends on execution or unavailable configuration, request its definition and affected parts. Mark known affected parts `needs-author-input`; if affected parts are unknown, mark Subject, Body, and Footers `needs-author-input`, including absent parts. Do not claim compliance with an undetermined rule.
 - Use `plain` only for explicit rejection of Conventional Commits or consistently non-conventional history. Otherwise use `conventional`, including empty, unknown, or mixed history.

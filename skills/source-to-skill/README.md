@@ -7,6 +7,7 @@ This skill is aimed at turning source material into reusable agent skills that c
 It helps an assistant:
 
 - inventory source paths, URLs, notes, folders, globs, prior analysis, and existing skills before deciding whether to analyze, generate, or update
+- fetch caller-selected URLs with a tool that can stop before cross-origin redirects, treating retrieved content as evidence for synthesis
 - apply rights, substitution, source-integrity, and scope gates before writing generated skill files
 - use the local extractor helper for supported local documents, preserving metadata, source boundaries, line ranges, hashes, extraction quality, and warnings as provenance anchors
 - extract behavior-shaping material such as trigger contexts, decision rules, workflows, checklists, frameworks, anti-patterns, examples, vocabulary, and confidence notes

@@ -2,7 +2,7 @@
 
 > Plan fixes for supplied review findings using evidenced causes and explicit dependencies.
 
-This planning-only skill groups findings that share a demonstrated producing cause and records a concrete planned change for each actionable cluster. It does not discover or validate findings, implement changes, run verification, create issues, or approve fixes.
+This planning-only skill groups findings that share a demonstrated producing cause and records a concrete planned change for each actionable cluster. It uses supplied evidence and local code within the caller's project scope. It does not discover or validate findings, implement changes, run verification, create issues, or approve fixes.
 
 It distinguishes `root-cause` changes from justified `symptom-level` containment with a named follow-up. `no-fix` records only caller-supplied declines or deferrals with a decision, reason and owner for every cluster member. Declined or deferred findings are clustered separately from actionable findings. Unknown causes or unresolved fix analysis use `cause-unknown`; known causes retain their evidence even when the fix approach is unresolved. Missing context remains explicit rather than invented.
 

@@ -32,6 +32,8 @@ Do not treat script implementation details as prompt instructions unless the use
 
 ## Effective Load Graph
 
+Resolve references under the Trust Boundary in `SKILL.md`. Record inaccessible required references without expanding the audit scope.
+
 Record:
 
 - the main artifact;

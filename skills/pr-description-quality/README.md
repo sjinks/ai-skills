@@ -2,7 +2,7 @@
 
 > Draft, rewrite or assess a PR title and body with reviewer-useful context, honest evidence and repository conventions.
 
-The skill supports whole-PR work and explicitly requested title-only or body-only operations. Review/audit without requested repairs preserves safe text; explicit repair or audit-and-rewrite produces corrected text. It does not publish PRs, execute checks or review implementation correctness.
+The skill supports whole-PR work and explicitly requested title-only or body-only operations. It uses supplied PR and change evidence and can inspect local repository templates and conventions. Review/audit without requested repairs preserves safe text; explicit repair or audit-and-rewrite produces corrected text. It does not publish PRs, execute checks or review implementation correctness.
 
 Descriptions lead with the primary outcome and include the problem, impact and approach needed to understand it without the linked issue or task conversation. Content selection precedes report statuses. Supplied changes are checked for separate behavior, compatibility, licensing and verification effects; mechanics appear only when they explain an outcome, consequential choice or review focus. Maintenance changes do not need invented failure stories. Alternatives appear only when needed to explain a consequential choice or required by the caller/template. Missing required rationale needs author input; mechanical edits do not each need a reason.
 

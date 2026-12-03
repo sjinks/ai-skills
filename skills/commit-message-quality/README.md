@@ -10,6 +10,8 @@ Individual messages describe their own changes. Squash/combined messages describ
 
 The skill activates for message preparation within broader implementation, PR or history work, but never executes Git operations or reviews code correctness. Caller rules precede readable repository rules, consistent history and formatting defaults. Conventional-by-default grammar, subject-length rules, breaking-change disclosures, real trailers and sourced cleanup advice remain in effect. The returned message covers the supplied scope unless the caller explicitly selects a prospective split.
 
+Convention detection uses supplied history or history already present in the target checkout. Links in commit messages and other inspected evidence do not trigger retrieval.
+
 Draft/repair corrects text; validate preserves safe text and reports defects. Claims need evidence; the assessed message does not prove itself. Missing required facts/rules take status precedence over remaining violations and passing repairs. Reports retain the established labels, conventional/plain modes, Subject/Body/Footers checks, and CLEAN/CONCERNS/BLOCK verdict mapping. Drafting/correction still produces CONCERNS under this package's existing mapping; this update changes content criteria and the Body omission reason, not that verdict policy.
 
 Sensitive content is excluded in every mode. An excluded-source Input finding requires CONCERNS without inventing a failing message part or fourth check. Unusable required input produces reduced BLOCK. Non-violating cleanup advice is informational and does not alone require author input or prevent CLEAN.

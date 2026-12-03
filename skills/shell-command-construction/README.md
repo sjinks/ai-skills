@@ -18,9 +18,9 @@ A supplied correct, collision-free heredoc delimiter needs no delimiter-change p
 
 Portability-only analysis does not activate this skill and belongs to a separate portability review. For mixed requests, SCC produces its five-field construction response first. Its `Construction next step` requires a separate portability review of the exact SCC candidate before any cross-target compatibility conclusion. Resolve a `BLOCKED` construction result before that review. SCC does not construct a portability candidate or make a compatibility claim. The five canonical labels are the default; explicit caller-requested replacement labels apply only to a direct response and are not a later-review handoff.
 
-## Global routing example
+## Repository routing example
 
-This repository's `AGENTS.md` requires the routing below for Codex tasks in this checkout. For other repositories, install this skill and add the following section to applicable agent instructions (for example, global Codex `AGENTS.md`). The routing requires construction checks without granting execution authority; it is an instruction rule, not measured model adherence or runtime enforcement.
+This example documents the routing already used in this repository's `AGENTS.md`. It is a reference for repository maintainers. The skill does not install itself or edit agent configuration. The routing applies to command construction and leaves execution authorization to the calling workflow.
 
 ```markdown
 ## Shell Command Preparation
