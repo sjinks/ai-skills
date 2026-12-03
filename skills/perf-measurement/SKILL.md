@@ -48,10 +48,11 @@ The governing rule: **measure, do not guess; isolate, do not assume; change one 
 
 ### 4. Profile to attribute, then bucket
 
-- Profile under sustained load (`perf record -g` with frame pointers: build with `-fno-omit-frame-pointer`, `-O2 -g`). User-space profiling works at the common kernel default `kernel.perf_event_paranoid = 2` (some distros ship 3 or 4, which restrict it further — check `sysctl kernel.perf_event_paranoid`); set it `<= 1` (e.g. `sudo sysctl kernel.perf_event_paranoid=1`) to also profile the **kernel** side (needed for the kernel-vs-user split below), and `kernel.kptr_restrict=0` to resolve kernel symbol names. Use the **flat self-time** view (`--no-children`) to find where cycles are actually spent, not just call frequency.
+- Profile under sustained load with existing permissions. For frame-pointer sampling with `perf record -g`, build with `-fno-omit-frame-pointer -O2 -g`. Use the flat self-time view (`--no-children`) to attribute samples.
+- Do not change host kernel settings or grant profiling privileges. If profiling access is denied, apply Error Handling.
 - Template-heavy C++ (Beast/Asio) produces enormous symbol names and diffuse hot spots with no single symbol above ~1%. **Bucket** self-time by category (allocation, refcount atomics, serialization, parsing, scheduler/executor, syscall, string/memcpy) to see the real distribution.
-- Separate **kernel** from **user-space**: a network server spends much of its time in the kernel TCP/syscall path, which is inherent and not addressable in your code. Rank the **user-space** buckets to find what *you* can change.
-- Re-profile after a change: a successful optimization should visibly shrink its target bucket and shift the bottleneck elsewhere.
+- If the profile captures both kernel and user-space samples, report their split. Rank user-space buckets to identify application work. If only user-space samples are available, rank those buckets and report the kernel share as unavailable. If kernel samples are present without symbols, report them as unresolved kernel samples.
+- If profiling is available, repeat it after the change and compare the same buckets.
 
 ### 5. Change one thing, re-measure, keep or revert
 
@@ -77,7 +78,7 @@ The governing rule: **measure, do not guess; isolate, do not assume; change one 
 3. Establish a clean baseline on an idle, optimized (`-O3`) build. For layer-cost questions, also build the relevant control/reference server.
 4. Make exactly one change. Re-measure under identical conditions.
 5. If it moved the metric meaningfully, keep it (with a regression test that the behavior is unchanged); if not, revert and record the negative result.
-6. Re-profile to confirm the bottleneck shifted, and to choose the next target. Stop when the remaining cost is inherent to the stack (shared with the raw-framework control).
+6. If profiling is available, repeat it to check whether the bottleneck shifted and to choose the next target. If profiling is unavailable, report the limit and use the measured before/after metric for the decision. Stop when the remaining cost is shared with the raw-framework control or available evidence cannot identify a next target.
 
 ## Output
 
@@ -87,7 +88,15 @@ If the caller requests specific section labels, follow them exactly. Otherwise u
 - `Method:` build flags, baseline conditions, the control/reference server or `mallocount` differencing used, and the one change isolated.
 - `Decision:` the before/after number and the call — keep (with a behavior-preserving regression test) or revert-and-record-the-negative-result.
 
-If a profile was taken, give the bucketed self-time and the next target. State explicitly when a proposed "fix" is a known no-op until measured.
+If a profile was taken, give the bucketed self-time and any supported next target. Report unavailable or partial profiling in `Method:`. State explicitly when a proposed "fix" is a known no-op until measured.
+
+## Error Handling
+
+If profiling access is denied, use an already-authorized profiler or request a profile from the environment owner. Continue with independently measurable metrics while profiling is unavailable. Report the affected coverage in `Method:`.
+
+## Examples
+
+If a user-space profile is available and kernel sampling is unavailable, rank the user-space buckets and report that the kernel share could not be measured.
 
 ## Checklist
 
@@ -95,6 +104,7 @@ This checklist restates the Core Principles as a quick pass/fail verification; i
 
 - The metric matches the change size: throughput for >~15% changes; the median of 3–5 repeated runs for the 3–15% band; a deterministic count for sub-~3% changes or whenever a countable change exists.
 - Numbers come from an idle, `-O3` build; profiling uses a separate frame-pointer build.
+- Profiling uses existing permissions. Report any unavailable kernel samples or unresolved kernel symbols.
 - Allocation claims are backed by a direct count (e.g. `mallocount` differencing), not inferred from reading the code.
 - Layer-cost claims are backed by a control/reference server that isolates that layer.
 - The comparison ceiling is the realistic one (raw framework), not an unreachable no-work ideal.

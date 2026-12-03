@@ -8,6 +8,8 @@ instruction architecture, operational completeness, model/runtime portability,
 and maintainability/evaluability, returning ratings, material findings,
 target-model compatibility, priority changes, and a readiness verdict.
 
+Audits read supplied material and references within the selected scope. External or out-of-scope references require separate caller authorization or supplied contents.
+
 It does not replace `instruction-quality-audit`, which is the line-level
 diagnostic skill for exact contradictions, ambiguity, authority conflicts,
 closure gaps, harmful duplication, and output-contract defects.
@@ -19,8 +21,6 @@ The default roster includes GPT-6.2 Sol, GPT-6.2 Astra, Claude Opus 5.5, and Cla
 ## Files
 
 - [`SKILL.md`](SKILL.md) — the full readiness-audit skill definition.
-- [`references/model-portability.md`](references/model-portability.md) — static model-profile checks for the supported target models.
-- [`references/package-analysis.md`](references/package-analysis.md) — package/path load-graph rules, duplicate handling, and verification-artifact assessment.
-- [`references/readiness-rubric.md`](references/readiness-rubric.md) — the five readiness rating areas and calibration guidance.
+- [`references/model-portability.md`](references/model-portability.md) — static model-profile checks and conditional Haiku API and harness checks.
+- [`references/readiness-rubric.md`](references/readiness-rubric.md) — package analysis, the five readiness rating areas, and calibration guidance.
 - [`references/report-contract.md`](references/report-contract.md) — the required readiness report markers, placeholder replacement rules, target-model verdict values, multiple-report numbering, blocked behavior, and no-findings contract.
-- [`references/haiku-5-5-runtime.md`](references/haiku-5-5-runtime.md) — conditional Haiku API/harness checks for thinking, tool use, input delivery and failure handling.

@@ -9,7 +9,7 @@ It helps an assistant:
 - pick a metric that matches the change size: throughput (noisy, ~10% variance) only for >~15% changes; the median of repeated runs for the 3–15% middle band; a direct, deterministic count (allocations, syscalls) for single-digit-percent countable changes
 - count allocations directly with a `malloc`-shim `LD_PRELOAD`, differencing two fixed request counts over one keep-alive connection to get an exact, noise-free per-request figure
 - isolate a layer's cost with control/reference servers (raw-framework, no-serialization, no-parse) and judge against the realistic ceiling, not an unreachable no-work ideal
-- profile under load with flat self-time, bucket diffuse template-heavy hot spots by category, and separate kernel from addressable user-space cost
+- profile under load with existing permissions, bucket flat self-time by category, and report coverage limits when kernel samples or symbols are unavailable
 - change one thing, re-measure under identical conditions, and keep or revert — recording negative results
 - avoid the known no-ops and traps (custom allocators without cross-thread contention, small-buffer `std::function` myths, contaminated benchmarks, Docker NAT latency, non-optimized builds) by measuring before believing them
 
