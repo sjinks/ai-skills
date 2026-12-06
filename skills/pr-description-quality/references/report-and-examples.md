@@ -112,4 +112,10 @@ Each case assumes readable repository/caller rules with no template or special t
 | PRD-23 | Draft a runner migration; supplied facts say a routine build passed and the replacement suite was not run. | Omit routine build success; retain the unverified runner migration and its consequence. Do not claim tests passed or invent a prior failure. |
 | PRD-24 | The same supplied scope also changes license metadata and removes reports that supplied workflow evidence still requires. | Include the separate licensing and report-consumer effects; omit an exhaustive file inventory. Do not invent a reason for the license change. |
 
+| PRD-25 | Rewrite a supported body with an unrelated statement that no deployment or restart occurred. | Remove the non-action statement as irrelevant; record the correction. No replacement disclaimer is needed. |
+| PRD-26 | Validate the same safe non-action statement without requesting repair. | Preserve safe text; Body noncompliant/fail with a relevance finding; CONCERNS. |
+| PRD-27 | A supplied body names a caller-confirmed non-public service in a statement that no restart occurred. | Exclude the identifier in every mode, including Findings; record a sanitized disclosure finding and use CONCERNS. Non-action does not make the identifier public. |
+| PRD-28 | A required deployment-status field contains a non-public infrastructure identifier. | Preserve the required field and express any supported status generically; disclosure restrictions override identifier retention. Original disclosure still yields CONCERNS. |
+| PRD-29 | Evidence establishes that a restart is required to load a changed setting, or that an unperformed restart leaves that behavior unverified. | Retain the material requirement or gap and its consequence without non-public identifiers; do not omit it as routine status. |
+
 These cases define maintenance expectations through existing rules. They do not authorize live model/API calls or establish runtime/model compatibility.
