@@ -1,7 +1,7 @@
 ---
 name: adversarial-review
 description: >-
-  Use for adversarial review, red-team analysis, edge-case discovery, failure-mode analysis, misuse review, regression hunting, or risk-focused test planning of a concrete artifact. Excludes readability, linting, style, and general best-practices review without a failure or risk objective.
+  Use for adversarial review, critical risk analysis, edge-case discovery, failure-mode analysis, misuse review, regression hunting, or risk-focused test planning of a concrete artifact. Excludes readability, linting, style, and general best-practices review without a failure or risk objective.
 ---
 
 # Adversarial Review
@@ -90,5 +90,5 @@ If optional evidence is unavailable but the target remains meaningfully reviewab
 
 ## Examples
 
-- Activates: “Red-team this migration runbook for rollback and partial-failure risks.”
+- Activates: “Review this migration runbook for rollback and partial-failure risks.”
 - Does not activate: “Is this helper readable and idiomatic?”
