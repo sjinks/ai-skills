@@ -13,7 +13,6 @@ import argparse
 import datetime
 import glob
 import hashlib
-import html
 import html.parser
 import json
 import os
@@ -132,7 +131,7 @@ def extract_html_text(raw_html: str) -> str:
     parser = TextExtractor()
     parser.feed(raw_html)
     parser.close()
-    return html.unescape(parser.text())
+    return parser.text()
 
 
 def read_html(path: Path) -> tuple[str, str]:
