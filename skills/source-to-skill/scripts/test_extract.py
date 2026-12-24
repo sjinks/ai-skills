@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import contextlib
+import errno
 import io
 import json
 import os
@@ -243,28 +244,78 @@ class ExtractorTests(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Output", result.stderr)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("aliases a source file", result.stderr)
+            self.assertEqual(source.read_bytes(), b"Original source\n")
+            self.assertFalse((root / "metadata.json").exists())
+
+    def test_cli_refuses_case_variant_of_source_as_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "FULL_TEXT.MD"
+            source.write_bytes(b"Original source\n")
+            if not (root / "full_text.md").is_file():
+                self.skipTest("Temporary filesystem is case-sensitive")
+
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT_DIR / "extract.py"), str(source), "--output-dir", str(root)],
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("aliases a source file", result.stderr)
             self.assertEqual(source.read_bytes(), b"Original source\n")
             self.assertFalse((root / "metadata.json").exists())
 
     def test_linked_output_is_not_followed(self) -> None:
-        for link in (os.symlink, os.link):
+        for link_name, diagnostic in (("symlink", "must be a regular file"), ("link", "must not have hard links")):
             for name, other in (("full_text.md", "metadata.json"), ("metadata.json", "full_text.md")):
-                with self.subTest(link=link.__name__, name=name), tempfile.TemporaryDirectory() as temp_dir:
+                with self.subTest(link=link_name, name=name), tempfile.TemporaryDirectory() as temp_dir:
                     root = Path(temp_dir)
                     source = root / "input.md"
                     source.write_bytes(b"Original source\n")
                     output = root / "output"
                     output.mkdir()
-                    link(source, output / name)
+                    link = getattr(os, link_name, None)
+                    if link is None:
+                        self.skipTest(f"os.{link_name} is unavailable")
+                    try:
+                        link(source, output / name)
+                    except NotImplementedError as error:
+                        self.skipTest(f"os.{link_name} is unavailable: {error}")
+                    except OSError as error:
+                        unsupported = error.errno in (errno.ENOSYS, errno.ENOTSUP)
+                        windows_restriction = getattr(error, "winerror", None) in (1, 5, 50, 1314)
+                        if unsupported or windows_restriction:
+                            self.skipTest(f"Cannot create {link_name} in temporary directory: {error}")
+                        raise
 
-                    with contextlib.redirect_stderr(io.StringIO()):
+                    with contextlib.redirect_stderr(io.StringIO()) as stderr:
                         exit_code = quiet_write_outputs([source], output, "text")
 
-                    self.assertNotEqual(exit_code, 0)
+                    self.assertEqual(exit_code, 2)
+                    self.assertIn(diagnostic, stderr.getvalue())
                     self.assertEqual(source.read_bytes(), b"Original source\n")
                     self.assertFalse((output / other).exists())
+
+    def test_directory_at_output_path_is_rejected(self) -> None:
+        for name, other in (("full_text.md", "metadata.json"), ("metadata.json", "full_text.md")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp_dir:
+                root = Path(temp_dir)
+                source = root / "input.md"
+                source.write_bytes(b"Original source\n")
+                output = root / "output"
+                destination = output / name
+                destination.mkdir(parents=True)
+
+                with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                    exit_code = quiet_write_outputs([source], output, "text")
+
+                self.assertEqual(exit_code, 2)
+                self.assertIn("must be a regular file", stderr.getvalue())
+                self.assertEqual(list(destination.iterdir()), [])
+                self.assertFalse((output / other).exists())
 
     def test_stable_output_directory_can_be_reused(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

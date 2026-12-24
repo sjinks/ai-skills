@@ -21,6 +21,7 @@ import platform
 import posixpath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -430,14 +431,27 @@ def write_outputs(files: list[Path], output_dir: Path, mode: str, input_warnings
 
     # A stable output directory may hold prior extraction artifacts, but must
     # not overwrite an input or follow a link into an unrelated file.
-    resolved_sources = {path.resolve() for path in files}
+    source_ids = set()
+    for path in files:
+        try:
+            source_stat = path.stat()
+        except FileNotFoundError:
+            continue
+        source_ids.add((source_stat.st_dev, source_stat.st_ino))
+
     for destination in (full_text_path, metadata_path):
-        if destination.is_symlink() or (
-            destination.exists() and (not destination.is_file() or destination.stat().st_nlink > 1)
-        ):
-            print(f"Output path must be a regular, unlinked file: {destination}", file=sys.stderr)
+        try:
+            destination_stat = destination.lstat()
+        except FileNotFoundError:
+            continue
+
+        if not stat.S_ISREG(destination_stat.st_mode):
+            print(f"Output path must be a regular file, not a symlink or other file type: {destination}", file=sys.stderr)
             return 2
-        if destination.resolve() in resolved_sources:
+        if destination_stat.st_nlink > 1:
+            print(f"Output path must not have hard links: {destination}", file=sys.stderr)
+            return 2
+        if (destination_stat.st_dev, destination_stat.st_ino) in source_ids:
             print(f"Output path aliases a source file: {destination}", file=sys.stderr)
             return 2
 
