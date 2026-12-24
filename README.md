@@ -165,6 +165,22 @@ When adding a new skill, prefer:
 - a narrow, well-defined trigger condition
 - concrete checklists and output expectations instead of generic advice
 
+## Local Checks
+
+Run the package metadata and index check, and both helper test suites, with Python 3.12+ and Node.js 22+:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python scripts/check_skills.py
+python -m unittest discover -s scripts
+PYTHONDONTWRITEBYTECODE=1 python skills/source-to-skill/scripts/test_extract.py
+node --test skills/codex-chronicle/scripts/chronicle.test.mjs
+```
+
+The same checks run in GitHub Actions. The validator checks required Agent Skills metadata and the canonical package/index layout; it allows client-specific frontmatter fields. Helper tests use isolated synthetic fixtures. These checks make no model calls and do not prove model behavior, trigger accuracy, or semantic instruction quality.
+
 ## Next Additions
 
 Natural follow-ups for this repository would be more narrowly scoped engineering skills in adjacent areas, for example request validation, egress deployment policy, language-specific secure coding workflows, or review-specific secure coding workflows.
