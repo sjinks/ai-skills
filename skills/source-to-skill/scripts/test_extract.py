@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -231,6 +232,73 @@ class ExtractorTests(unittest.TestCase):
             self.assertEqual(payload["total_sources"], 1)
             self.assertEqual(len(payload["input_warnings"]), 2)
             self.assertEqual(payload["sources"][0]["name"], "source.md")
+
+    def test_cli_refuses_source_as_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "full_text.md"
+            source.write_bytes(b"Original source\n")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT_DIR / "extract.py"), str(source), "--output-dir", str(root)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Output", result.stderr)
+            self.assertEqual(source.read_bytes(), b"Original source\n")
+            self.assertFalse((root / "metadata.json").exists())
+
+    def test_linked_output_is_not_followed(self) -> None:
+        for link in (os.symlink, os.link):
+            for name, other in (("full_text.md", "metadata.json"), ("metadata.json", "full_text.md")):
+                with self.subTest(link=link.__name__, name=name), tempfile.TemporaryDirectory() as temp_dir:
+                    root = Path(temp_dir)
+                    source = root / "input.md"
+                    source.write_bytes(b"Original source\n")
+                    output = root / "output"
+                    output.mkdir()
+                    link(source, output / name)
+
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        exit_code = quiet_write_outputs([source], output, "text")
+
+                    self.assertNotEqual(exit_code, 0)
+                    self.assertEqual(source.read_bytes(), b"Original source\n")
+                    self.assertFalse((output / other).exists())
+
+    def test_stable_output_directory_can_be_reused(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "input.md"
+            output = root / "output"
+            source.write_text("First text", encoding="utf-8")
+            self.assertEqual(quiet_write_outputs([source], output, "text"), 0)
+            source.write_text("Second text", encoding="utf-8")
+            self.assertEqual(quiet_write_outputs([source], output, "text"), 0)
+            self.assertIn("Second text", (output / "full_text.md").read_text(encoding="utf-8"))
+
+    def test_calibre_uses_private_temporary_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "book.azw3"
+            source.write_bytes(b"ebook")
+            existing = root / "book.txt"
+            existing.write_bytes(b"Original text\n")
+            destinations = []
+
+            def convert(args, **kwargs):
+                destination = Path(args[2])
+                destinations.append(destination)
+                destination.write_text("Converted text", encoding="utf-8")
+
+            with patch.object(extract.shutil, "which", return_value="ebook-convert"), patch.object(
+                extract.subprocess, "run", side_effect=convert
+            ):
+                text, method = extract.read_ebook_with_calibre(source, root)
+
+            self.assertEqual((text, method), ("Converted text", "calibre:ebook-convert"))
+            self.assertEqual(existing.read_bytes(), b"Original text\n")
+            self.assertFalse(destinations[0].exists())
 
     def test_metadata_records_full_text_line_ranges(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

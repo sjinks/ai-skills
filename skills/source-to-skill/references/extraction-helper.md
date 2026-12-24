@@ -30,6 +30,8 @@ The helper writes these files to the selected output directory:
 - `full_text.md`: combined extracted text with source boundaries. PDF form-feed page breaks are converted to `<!-- PAGE BREAK -->` markers.
 - `metadata.json`: extractor/schema version, run metadata, source list, extraction methods, failures, word counts, and estimated tokens.
 
+A deliberately reused output directory replaces prior regular output files. The helper rejects either destination if it aliases a selected source, is a symbolic or hard link, or is not a regular file. Calibre conversion uses a private temporary directory and does not overwrite a same-named text file in the output directory. Do not run concurrent extractions into the same explicitly selected directory.
+
 `metadata.json` includes each source's resolved path, byte size, SHA-256 hash when the source was small enough to read, page-break count, and line range in `full_text.md`. It also records extractor version, metadata schema version, generation time, Python version, platform, and CLI arguments when run from the command line.
 
 Use only non-sensitive fields as provenance anchors for generated artifacts: source title or URL, content hash, and line ranges. Use file basenames only when no stronger source identity exists. Do not copy resolved paths, output directories, local source paths, or CLI arguments into generated skills or source maps.
