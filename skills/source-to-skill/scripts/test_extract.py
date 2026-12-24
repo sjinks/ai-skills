@@ -101,6 +101,11 @@ class ExtractorTests(unittest.TestCase):
         self.assertIn("Visible", text)
         self.assertNotIn("secret", text)
 
+    def test_html_preserves_literal_entity_notation(self) -> None:
+        text = extract.extract_html_text("<p>&lt;tag&gt; &amp;lt;tag&amp;gt; &amp;amp;</p>")
+
+        self.assertEqual(text, "<tag> &lt;tag&gt; &amp;")
+
     def test_form_feeds_become_page_break_markers(self) -> None:
         text = extract.normalize_text("First page\fSecond page")
 
