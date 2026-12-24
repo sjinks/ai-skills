@@ -20,6 +20,7 @@ import platform
 import posixpath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -49,7 +50,7 @@ SUPPORTED_EXTENSIONS = (
     | EBOOK_EXTENSIONS
 )
 
-EXTRACTOR_VERSION = "0.2.0"
+EXTRACTOR_VERSION = "0.2.1"
 METADATA_SCHEMA_VERSION = 2
 
 MAX_ARCHIVE_MEMBERS = int(os.environ.get("SOURCE_SKILL_MAX_ARCHIVE_MEMBERS", "2000"))
@@ -279,19 +280,20 @@ def read_pdf(path: Path) -> tuple[str, str]:
 def read_ebook_with_calibre(path: Path, output_dir: Path) -> tuple[str, str]:
     if not shutil.which("ebook-convert"):
         raise ValueError("ebook-convert is not installed; cannot extract this ebook format")
-    temp_output = output_dir / f"{path.stem}.txt"
-    try:
-        subprocess.run(
-            ["ebook-convert", str(path), str(temp_output)],
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-    except subprocess.CalledProcessError as exc:
-        detail = exc.stderr.strip() or str(exc)
-        raise ValueError(f"ebook-convert failed: {detail}") from exc
-    return read_text(temp_output)[0], "calibre:ebook-convert"
+    with tempfile.TemporaryDirectory(prefix="calibre-", dir=output_dir) as workdir:
+        temp_output = Path(workdir) / "converted.txt"
+        try:
+            subprocess.run(
+                ["ebook-convert", str(path), str(temp_output)],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        except subprocess.CalledProcessError as exc:
+            detail = exc.stderr.strip() or str(exc)
+            raise ValueError(f"ebook-convert failed: {detail}") from exc
+        return read_text(temp_output)[0], "calibre:ebook-convert"
 
 
 def extract_one(path: Path, output_dir: Path) -> tuple[str, SourceMetadata]:
@@ -425,6 +427,32 @@ def write_outputs(files: list[Path], output_dir: Path, mode: str, input_warnings
     output_dir.mkdir(parents=True, exist_ok=True)
     full_text_path = output_dir / "full_text.md"
     metadata_path = output_dir / "metadata.json"
+
+    # A stable output directory may hold prior extraction artifacts, but must
+    # not overwrite an input or follow a link into an unrelated file.
+    source_ids = set()
+    for path in files:
+        try:
+            source_stat = path.stat()
+        except FileNotFoundError:
+            continue
+        source_ids.add((source_stat.st_dev, source_stat.st_ino))
+
+    for destination in (full_text_path, metadata_path):
+        try:
+            destination_stat = destination.lstat()
+        except FileNotFoundError:
+            continue
+
+        if not stat.S_ISREG(destination_stat.st_mode):
+            print(f"Output path must be a regular file, not a symlink or other file type: {destination}", file=sys.stderr)
+            return 2
+        if destination_stat.st_nlink > 1:
+            print(f"Output path must not have hard links: {destination}", file=sys.stderr)
+            return 2
+        if (destination_stat.st_dev, destination_stat.st_ino) in source_ids:
+            print(f"Output path aliases a source file: {destination}", file=sys.stderr)
+            return 2
 
     sources: list[SourceMetadata] = []
     sections: list[str] = []

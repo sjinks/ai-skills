@@ -16,6 +16,8 @@ It helps an assistant:
 
 Impact severities use `CRITICAL`, `HIGH`, `MEDIUM`, and `LOW`; task-specific statuses and decisions remain separate.
 
+The local helper defaults to a unique working directory. An explicitly reused output directory may replace earlier extraction artifacts, but selected source files and linked output paths are rejected. Calibre conversions use isolated temporary files.
+
 ## Files
 
 - [`SKILL.md`](SKILL.md) — the full skill definition.
