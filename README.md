@@ -132,6 +132,10 @@ The repository currently contains the following skills, grouped by area. Each li
 - [`shell-portability`](skills/shell-portability/README.md) — Writing, reviewing, or fixing shell code against a declared shell/OS target or across multiple targets (POSIX sh vs bash/ksh/zsh, dash/busybox, GNU vs BSD/macOS coreutils), catching bashisms, non-portable utility flags, shebang mismatches, and locale/word-splitting hazards with portable replacements.
 - [`vip-dev-env`](skills/vip-dev-env/README.md) — WordPress VIP Local Development Environment (LDE) workflows using `vip dev-env`, including creating and updating local environments, loading app code, inspecting services and logs, slug-first and message-driven troubleshooting of startup and HTTP 500 failures, Docker triage and escalation, and the local-repo-vs-container code boundary.
 
+## Skill Evaluation
+
+See the [routing development set and scoring protocol](evals/README.md) for a small, repeatable primary-skill selection benchmark. It does not run or require a live model.
+
 ## Shared Vocabulary
 
 Finding severities use `CRITICAL`, `HIGH`, `MEDIUM`, and `LOW`; classification, disposition, confidence, priority, finding state, and verdict remain separate. Coverage distinguishes satisfied checks, evidenced gaps, unassessed work, and inapplicability. See [skill vocabulary](docs/skill-vocabulary.md) for definitions, domain outcomes, and input compatibility.
