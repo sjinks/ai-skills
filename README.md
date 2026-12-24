@@ -152,6 +152,31 @@ The current skills use frontmatter fields such as:
 
 ## How To Use
 
+### Quick start (Harness the Power or Codex)
+
+From the root of an `ai-skills` checkout, run the following in a shell. This copies two complete skill packages into a disposable workspace, without installing them globally:
+
+```sh
+scratch=$(mktemp -d) &&
+  mkdir -p "$scratch/.agents/skills" &&
+  cp -R skills/acceptance-criteria-quality skills/requirement-sharpening "$scratch/.agents/skills/" &&
+  printf 'Open this workspace: %s\n' "$scratch"
+```
+
+- [Harness the Power](https://github.com/sjinks/harness-the-power#configuration-it-reads): open the printed workspace, then go to **Customizations → Skills**. Check that both skills are listed, enabled, and have no validation errors. Use **Rescan customizations** if needed.
+- [Codex CLI](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills): start a session in that workspace and use `/skills` to check the skill list. Restart Codex if changes do not appear.
+
+Try these contrasting prompts in separate chats:
+
+- **Acceptance criteria:** "Feature: invalid login returns an error without creating a session. Audit the acceptance criterion 'Invalid login is properly rejected' and rewrite it using only the stated behavior."
+- **Requirement sharpening:** "Sharpen requirement R-17, 'Search results should load quickly.' Preserve its ID and identify the measurable threshold and measurement method the requirement needs."
+
+The first asks for objectively verifiable acceptance criteria; the second addresses the decidability of the requirement itself. Discovery does not guarantee implicit activation. In Codex CLI, use an explicit `$skill-name` mention to select a particular skill.
+
+To use a skill in a real project, copy its entire directory from `skills/` into that project's `.agents/skills/`, including any references, scripts, or assets. Review the package first, especially before allowing scripts to run.
+
+### Use and contribute
+
 Use this repository as:
 
 - a source of reusable skill definitions
